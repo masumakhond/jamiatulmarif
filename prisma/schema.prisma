@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  password      String
+  createdAt     DateTime  @default(now())
+}
+
+model Blog {
+  id              String    @id @default(cuid())
+  title           String
+  slug            String    @unique
+  content         String
+  excerpt         String?
+  thumbnail       String?
+  metaTitle       String?
+  metaDescription String?
+  published       Boolean   @default(false)
+  publishedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Fatwa {
+  id              String    @id @default(cuid())
+  question        String
+  slug            String    @unique
+  answer          String
+  metaTitle       String?
+  metaDescription String?
+  published       Boolean   @default(false)
+  publishedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  tags            FatwaTag[]
+}
+
+model Tag {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  slug      String     @unique
+  fatwas    FatwaTag[]
+}
+
+model FatwaTag {
+  fatwa   Fatwa  @relation(fields: [fatwaId], references: [id], onDelete: Cascade)
+  fatwaId String
+  tag     Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  tagId   String
+
+  @@id([fatwaId, tagId])
+}
+
+model PhotoAlbum {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  albumDate   DateTime?
+  createdAt   DateTime @default(now())
+  photos      Photo[]
+}
+
+model Photo {
+  id        String     @id @default(cuid())
+  url       String
+  caption   String?
+  album     PhotoAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  albumId   String
+  createdAt DateTime   @default(now())
+}
+
+model Video {
+  id              String    @id @default(cuid())
+  title           String
+  description     String?
+  youtubeUrl      String?
+  thumbnail       String?
+  published       Boolean   @default(false)
+  publishedAt     DateTime?
+  createdAt       DateTime  @default(now())
+}
+
+model Student {
+  id          String   @id @default(cuid())
+  name        String
+  studentId   String   @unique
+  class       String
+  department  String
+  photo       String?
+  joiningYear Int
+  bio         String?
+  createdAt   DateTime @default(now())
+}
